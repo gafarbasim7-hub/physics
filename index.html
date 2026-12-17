@@ -144,49 +144,55 @@ function renderContent(){
   }
 }
 
-/* ===== محاكي المقاومة الصرفة والمحث الصرف والمتسعة الصرفة وراسم الإشارة ===== */
+/* ===== الفصل الثالث: التيار المتناوب (المقاومة، المحث، المتسعة، المقدار المؤثر وراسم الإشارة، ونشاط تأثير التردد في رادة الحث) ===== */
 function drawAC(chTitle){
   acLast=0;
-  const isL=acMode==="inductor",isC=acMode==="capacitor",isOsc=acMode==="oscilloscope";
-  const elemName=isOsc
-    ? "قياس المقدار المؤثر وراسم الإشارة (Oscilloscope)"
-    : isL
-      ? "المحث الصرف في دائرة التيار المتناوب"
-      : isC
-        ? "المتسعة الصرفة في دائرة التيار المتناوب"
-        : "المقاومة الصرفة في دائرة التيار المتناوب";
+  const isL=acMode==="inductor",isC=acMode==="capacitor",isOsc=acMode==="oscilloscope",isAct=acMode==="xlFreqActivity";
+  const elemName=isAct
+    ? "نشاط: تأثير تردد التيار في رادة الحث (XL)"
+    : isOsc
+      ? "قياس المقدار المؤثر وراسم الإشارة (Oscilloscope)"
+      : isL
+        ? "المحث الصرف في دائرة التيار المتناوب"
+        : isC
+          ? "المتسعة الصرفة في دائرة التيار المتناوب"
+          : "المقاومة الصرفة في دائرة التيار المتناوب";
 
-  const ctrlHtml=isOsc
-    ? `<div class="ctl"><label>المقاومة R: <b id="vR">${acR}</b> Ω</label><input type="range" id="sR" min="10" max="500" value="${acR}"></div>
-       <div class="osc-scales">
-         <label>مقياس الفولتية (V/div):
-           <select id="selVdiv">
-             <option value="50" ${oscVdiv===50?"selected":""}>50 V/div</option>
-             <option value="100" ${oscVdiv===100?"selected":""}>100 V/div</option>
-             <option value="150" ${oscVdiv===150?"selected":""}>150 V/div</option>
-           </select>
-         </label>
-         <label>مقياس الزمن (ms/div):
-           <select id="selTdiv">
-             <option value="2" ${oscTdiv===2?"selected":""}>2 ms/div</option>
-             <option value="5" ${oscTdiv===5?"selected":""}>5 ms/div</option>
-             <option value="10" ${oscTdiv===10?"selected":""}>10 ms/div</option>
-           </select>
-         </label>
-       </div>`
-    : isL
-      ? `<div class="ctl"><label>معامل الحث الذاتي L: <b id="vL">${acL}</b> mH</label><input type="range" id="sL" min="50" max="600" value="${acL}"></div>`
-      : isC
-        ? `<div class="ctl"><label>سعة المتسعة C: <b id="vC">${acC}</b> μF</label><input type="range" id="sC" min="10" max="150" value="${acC}"></div>`
-        : `<div class="ctl"><label>المقاومة R: <b id="vR">${acR}</b> Ω</label><input type="range" id="sR" min="10" max="500" value="${acR}"></div>`;
+  const ctrlHtml=isAct
+    ? `<div class="ctl"><label>معامل الحث الذاتي L (ثابت خلال النشاط): <b id="vL">${acL}</b> mH</label><input type="range" id="sL" min="50" max="600" value="${acL}"></div>`
+    : isOsc
+      ? `<div class="ctl"><label>المقاومة R: <b id="vR">${acR}</b> Ω</label><input type="range" id="sR" min="10" max="500" value="${acR}"></div>
+         <div class="osc-scales">
+           <label>مقياس الفولتية (V/div):
+             <select id="selVdiv">
+               <option value="50" ${oscVdiv===50?"selected":""}>50 V/div</option>
+               <option value="100" ${oscVdiv===100?"selected":""}>100 V/div</option>
+               <option value="150" ${oscVdiv===150?"selected":""}>150 V/div</option>
+             </select>
+           </label>
+           <label>مقياس الزمن (ms/div):
+             <select id="selTdiv">
+               <option value="2" ${oscTdiv===2?"selected":""}>2 ms/div</option>
+               <option value="5" ${oscTdiv===5?"selected":""}>5 ms/div</option>
+               <option value="10" ${oscTdiv===10?"selected":""}>10 ms/div</option>
+             </select>
+           </label>
+         </div>`
+      : isL
+        ? `<div class="ctl"><label>معامل الحث الذاتي L: <b id="vL">${acL}</b> mH</label><input type="range" id="sL" min="50" max="600" value="${acL}"></div>`
+        : isC
+          ? `<div class="ctl"><label>سعة المتسعة C: <b id="vC">${acC}</b> μF</label><input type="range" id="sC" min="10" max="150" value="${acC}"></div>`
+          : `<div class="ctl"><label>المقاومة R: <b id="vR">${acR}</b> Ω</label><input type="range" id="sR" min="10" max="500" value="${acR}"></div>`;
 
-  const phaseBanner=isOsc
-    ? "المقدار المؤثر: Vrms = 0.707 × Vm و Irms = 0.707 × Im (الخط الأخضر المتقطع على شاشة راسم الإشارة)"
-    : isL
-      ? "فرق الطور بين التيار والفولتية: φ = +90° (الفولتية تتقدم على التيار بربع دورة)"
-      : isC
-        ? "فرق الطور بين التيار والفولتية: φ = -90° (التيار يتقدم على الفولتية بربع دورة)"
-        : "فرق الطور بين التيار والفولتية: φ = 0° (في طور واحد)";
+  const phaseBanner=isAct
+    ? "نشاط: عند زيادة تردد التيار (f) مع بقاء (L) ثابتاً تزداد رادة الحث (XL) طردياً فيقل التيار المنساب في الدائرة"
+    : isOsc
+      ? "المقدار المؤثر: Vrms = 0.707 × Vm و Irms = 0.707 × Im (الخط الأخضر المتقطع على شاشة راسم الإشارة)"
+      : isL
+        ? "فرق الطور بين التيار والفولتية: φ = +90° (الفولتية تتقدم على التيار بربع دورة)"
+        : isC
+          ? "فرق الطور بين التيار والفولتية: φ = -90° (التيار يتقدم على الفولتية بربع دورة)"
+          : "فرق الطور بين التيار والفولتية: φ = 0° (في طور واحد)";
 
   const phasorNote=isL
     ? "<strong>متجه الطور:</strong> سهمان يدوران بسرعة زاوية ثابتة، وإسقاطهما على المحور العمودي (النقطتان على اليمين) يعطي القيمتين اللحظيتين v و i. متجه الفولتية V يسبق متجه التيار I بزاوية 90°، أي فرق الطور φ = +90°."
@@ -200,29 +206,37 @@ function drawAC(chTitle){
       ? "<strong>منحنى القدرة:</strong> القدرة p = v × i تتذبذب بين الموجب والسالب بتردد ضعف تردد التيار لأن الفولتية والتيار متعامدان بالطور، والقدرة المتوسطة (الخط الأخضر) تساوي صفراً: P = 0 W (تشحن المتسعة وتفرغ طاقتها ولا تستهلكها)."
       : "<strong>منحنى القدرة:</strong> القدرة p = v × i تبقى دائماً موجبة (فوق المحور) لأن v و i تنعكس إشارتاهما معاً، وتتكرر مرتين أسرع من التيار. القدرة المتوسطة (الخط الأخضر) = نصف القدرة العظمى: P = Vm·Im / 2 = Vrms·Irms.";
 
-  const conclNote=isOsc
-    ? "المقدار المؤثر للتيار المتناوب يساوي مقدار التيار المستمر الذي لو انساب في مقاومة معينة فإنه يولد التأثير الحراري نفسه الذي يولده التيار المتناوب في المدة والكمية نفسيهما، ويُعطى بالعلاقة Irms = 0.707 × Im و Vrms = 0.707 × Vm."
-    : isL
-      ? "في المحث الصرف يتأخر التيار عن الفولتية بزاوية طور 90° (تتقدم الفولتية على التيار بربع دورة)، وتُعطى الرادة الحثية بالعلاقة XL = 2πfL، والقدرة المتوسطة المستهلكة تساوي صفراً."
-      : isC
-        ? "في المتسعة الصرفة يتقدم التيار على الفولتية بزاوية طور 90° (تتأخر الفولتية عن التيار بربع دورة)، وتُعطى الرادة السعوية بالعلاقة XC = 1 / (2πfC) وتتناسب عكسياً مع التردد والسعة، والقدرة المتوسطة تساوي صفراً."
-        : "في المقاومة الصرفة يكون التيار والفولتية في طور واحد (فرق الطور φ = 0°)، فيصلان إلى القمة والصفر في نفس اللحظة، ويتحقق قانون أوم: I = V / R. القدرة المتوسطة P = Vrms × Irms.";
+  const conclNote=isAct
+    ? "نستنتج من النشاط أن رادة الحث (XL) تتناسب طردياً مع تردد التيار (f) بثبوت معامل الحث الذاتي (L)، وفق العلاقة XL = 2πfL، ويزداد توهج المصباح بزيادة التردد عند ثبوت الفولتية أو يقل التيار بزيادة XL."
+    : isOsc
+      ? "المقدار المؤثر للتيار المتناوب يساوي مقدار التيار المستمر الذي لو انساب في مقاومة معينة فإنه يولد التأثير الحراري نفسه الذي يولده التيار المتناوب في المدة والكمية نفسيهما، ويُعطى بالعلاقة Irms = 0.707 × Im و Vrms = 0.707 × Vm."
+      : isL
+        ? "في المحث الصرف يتأخر التيار عن الفولتية بزاوية طور 90° (تتقدم الفولتية على التيار بربع دورة)، وتُعطى الرادة الحثية بالعلاقة XL = 2πfL، والقدرة المتوسطة المستهلكة تساوي صفراً."
+        : isC
+          ? "في المتسعة الصرفة يتقدم التيار على الفولتية بزاوية طور 90° (تتأخر الفولتية عن التيار بربع دورة)، وتُعطى الرادة السعوية بالعلاقة XC = 1 / (2πfC) وتتناسب عكسياً مع التردد والسعة، والقدرة المتوسطة تساوي صفراً."
+          : "في المقاومة الصرفة يكون التيار والفولتية في طور واحد (فرق الطور φ = 0°)، فيصلان إلى القمة والصفر في نفس اللحظة، ويتحقق قانون أوم: I = V / R. القدرة المتوسطة P = Vrms × Irms.";
 
-  const bodyHtml=isOsc
-    ? `<canvas id="acO" width="680" height="270" class="cv"></canvas>
-       <div class="info" style="margin-top:8px"><strong>راسم الإشارة:</strong> الشبكة مقسمة إلى مربعات (Divisions) حسب مقياس الفولتية (V/div) ومقياس الزمن (ms/div)، ويمثل الخط الأخضر المتقطع مستوى المقدار المؤثر <b>Vrms</b>.</div>
+  const bodyHtml=isAct
+    ? `<div class="info" style="text-align:center;font-weight:800;color:#bbf7d0;border-color:#22c55e">${phaseBanner}</div>
+       <canvas id="acA" width="680" height="230" class="cv"></canvas>
+       <div class="info" id="acActNote" style="margin-top:8px"></div>
        <div class="info"><strong>القراءات:</strong><div class="rd" id="acI"></div></div>
        <div class="note"><strong>الاستنتاج:</strong> ${conclNote}</div>`
-    : `<canvas id="acC" width="680" height="150" class="cv"></canvas>
-       <div class="info" id="acL" style="margin-top:8px"></div>
-       <div class="info" style="text-align:center;font-weight:800;color:#bbf7d0;border-color:#22c55e">${phaseBanner}</div>
-       <canvas id="acW" width="680" height="240" class="cv"></canvas>
-       <canvas id="acH" width="300" height="240" class="cv" style="max-width:300px;margin:10px auto"></canvas>
-       <div class="info" style="margin-top:8px">${phasorNote}</div>
-       <canvas id="acQ" width="680" height="200" class="cv"></canvas>
-       <div class="info" style="margin-top:8px">${powerNote}</div>
-       <div class="info"><strong>القراءات:</strong><div class="rd" id="acI"></div></div>
-       <div class="note"><strong>الاستنتاج:</strong> ${conclNote}</div>`;
+    : isOsc
+      ? `<canvas id="acO" width="680" height="270" class="cv"></canvas>
+         <div class="info" style="margin-top:8px"><strong>راسم الإشارة:</strong> الشبكة مقسمة إلى مربعات (Divisions) حسب مقياس الفولتية (V/div) ومقياس الزمن (ms/div)، ويمثل الخط الأخضر المتقطع مستوى المقدار المؤثر <b>Vrms</b>.</div>
+         <div class="info"><strong>القراءات:</strong><div class="rd" id="acI"></div></div>
+         <div class="note"><strong>الاستنتاج:</strong> ${conclNote}</div>`
+      : `<canvas id="acC" width="680" height="150" class="cv"></canvas>
+         <div class="info" id="acL" style="margin-top:8px"></div>
+         <div class="info" style="text-align:center;font-weight:800;color:#bbf7d0;border-color:#22c55e">${phaseBanner}</div>
+         <canvas id="acW" width="680" height="240" class="cv"></canvas>
+         <canvas id="acH" width="300" height="240" class="cv" style="max-width:300px;margin:10px auto"></canvas>
+         <div class="info" style="margin-top:8px">${phasorNote}</div>
+         <canvas id="acQ" width="680" height="200" class="cv"></canvas>
+         <div class="info" style="margin-top:8px">${powerNote}</div>
+         <div class="info"><strong>القراءات:</strong><div class="rd" id="acI"></div></div>
+         <div class="note"><strong>الاستنتاج:</strong> ${conclNote}</div>`;
 
   sec.innerHTML=`
     <div style="font-weight:800;font-size:1.05rem;margin-bottom:8px">${chTitle} — ${elemName}</div>
@@ -231,9 +245,10 @@ function drawAC(chTitle){
       <button class="tbtn ${acMode==="inductor"?"active":""}" data-m="inductor" type="button">المحث الصرف (L)</button>
       <button class="tbtn ${acMode==="capacitor"?"active":""}" data-m="capacitor" type="button">المتسعة الصرفة (C)</button>
       <button class="tbtn ${acMode==="oscilloscope"?"active":""}" data-m="oscilloscope" type="button">المقدار المؤثر وراسم الإشارة</button>
+      <button class="tbtn ${acMode==="xlFreqActivity"?"active":""}" data-m="xlFreqActivity" type="button" style="grid-column:1/-1">نشاط: تأثير التردد في رادة الحث</button>
     </div>
     <div class="ctl"><label>القيمة العظمى للفولتية Vm: <b id="vV">${acV}</b> V</label><input type="range" id="sV" min="10" max="325" value="${acV}"></div>
-    <div class="ctl"><label>التردد f: <b id="vF">${acF}</b> Hz</label><input type="range" id="sF" min="10" max="100" value="${acF}"></div>
+    <div class="ctl"><label>تردد التيار f: <b id="vF">${acF}</b> Hz</label><input type="range" id="sF" min="10" max="100" value="${acF}"></div>
     ${ctrlHtml}
     <button class="pbtn" id="acP" type="button">${acPlay?"⏸ إيقاف مؤقت":"▶ تشغيل"}</button>
     ${bodyHtml}
@@ -259,7 +274,7 @@ function drawAC(chTitle){
 }
 
 function acLoop(ts){
-  if(!document.getElementById("acW")&&!document.getElementById("acO")){acRaf=null;return}
+  if(!document.getElementById("acW")&&!document.getElementById("acO")&&!document.getElementById("acA")){acRaf=null;return}
   const dt=acLast?(ts-acLast)/1000:0;acLast=ts;
   if(acPlay)acTheta=(acTheta+2*Math.PI*(acF/50)*0.5*dt)%(4*Math.PI);
   acDraw();
@@ -272,408 +287,51 @@ function getPhaseShift(){
   return 0;
 }
 
-function acOscilloscope(Vm,Im,Vr,Ir){
-  const e=document.getElementById("acO");if(!e)return;
+function acXlFreqActivity(XL,Im,Vr,Ir){
+  const e=document.getElementById("acA");if(!e)return;
   const c=e.getContext("2d"),W=e.width,H=e.height;
-  const cols=10,rows=8,cellW=W/cols,cellH=H/rows,midY=H/2;
   c.clearRect(0,0,W,H);
 
-  c.strokeStyle="#1e293b";c.lineWidth=1;
-  for(let i=1;i<cols;i++){c.beginPath();c.moveTo(i*cellW,0);c.lineTo(i*cellW,H);c.stroke()}
-  for(let j=1;j<rows;j++){c.beginPath();c.moveTo(0,j*cellH);c.lineTo(W,j*cellH);c.stroke()}
+  // رسم بياني يوضح العلاقة الطردية بين التردد f ورادة الحث XL
+  const padL=56,padR=24,padT=28,padB=38;
+  const plotW=W-padL-padR,plotH=H-padT-padB;
+  const maxF=100;
+  const maxXL=2*Math.PI*maxF*(600/1000); // أقصى قيمة ممكنة عند 100Hz و 600mH
 
-  c.strokeStyle="#475569";c.lineWidth=1.5;
-  c.beginPath();c.moveTo(0,midY);c.lineTo(W,midY);c.moveTo(W/2,0);c.lineTo(W/2,H);c.stroke();
+  c.strokeStyle="#253659";c.lineWidth=1;
+  for(let i=0;i<=4;i++){
+    const y=padT+(plotH*i)/4;
+    c.beginPath();c.moveTo(padL,y);c.lineTo(W-padR,y);c.stroke();
+    const val=maxXL*(1-i/4);
+    c.fillStyle="#94a3b8";c.font="11px sans-serif";c.textAlign="right";
+    c.fillText(val.toFixed(0)+" Ω",padL-6,y+4);
+  }
 
-  const vrmsY=midY-(Vr/oscVdiv)*cellH;
-  c.setLineDash([6,5]);c.strokeStyle="#4ade80";c.lineWidth=1.8;
-  c.beginPath();c.moveTo(0,vrmsY);c.lineTo(W,vrmsY);c.stroke();c.setLineDash([]);
-  c.fillStyle="#4ade80";c.font="bold 12px sans-serif";c.textAlign="left";
-  c.fillText("Vrms = "+Vr.toFixed(1)+" V (0.707·Vm)",8,Math.max(14,vrmsY-6));
+  c.strokeStyle="#64748b";c.lineWidth=1.5;
+  c.beginPath();c.moveTo(padL,padT);c.lineTo(padL,H-padB);c.lineTo(W-padR,H-padB);c.stroke();
 
-  const totalSec=(cols*oscTdiv)/1000;
-  c.strokeStyle="#38bdf8";c.lineWidth=2.8;c.beginPath();
-  for(let x=0;x<=W;x++){
-    const t=(x/W)*totalSec;
-    const v=Vm*Math.sin(2*Math.PI*acF*t+acTheta);
-    const y=midY-(v/oscVdiv)*cellH;
-    x?c.lineTo(x,y):c.moveTo(x,y);
+  // خط التناسب الطردي XL = 2*pi*f*L
+  c.strokeStyle="#38bdf8";c.lineWidth=2.5;
+  c.beginPath();
+  for(let f=10;f<=maxF;f+=2){
+    const x=padL+((f-10)/(maxF-10))*plotW;
+    const xl=2*Math.PI*f*(acL/1000);
+    const y=H-padB-(xl/maxXL)*plotH;
+    f===10?c.moveTo(x,y):c.lineTo(x,y);
   }
   c.stroke();
 
-  c.fillStyle="#94a3b8";c.font="12px sans-serif";c.textAlign="right";
-  c.fillText(oscVdiv+" V/div | "+oscTdiv+" ms/div",W-8,H-8);
+  // النقطة الحالية للتردد المختار
+  const curX=padL+((acF-10)/(maxF-10))*plotW;
+  const curY=H-padB-(XL/maxXL)*plotH;
+  c.fillStyle="#4ade80";
+  c.beginPath();c.arc(curX,curY,6.5,0,7);c.fill();
 
-  document.getElementById("acI").innerHTML=
-    `<span>Vm = ${Vm.toFixed(1)} V</span><span>Vrms = ${Vr.toFixed(1)} V</span>`+
-    `<span>Im = ${Im.toFixed(2)} A</span><span>Irms = ${Ir.toFixed(2)} A</span>`+
-    `<span>T = ${(1000/acF).toFixed(1)} ms</span><span>P avg = ${(Vr*Ir).toFixed(1)} W</span>`;
-}
+  c.fillStyle="#bae6fd";c.font="bold 12px sans-serif";c.textAlign="center";
+  c.fillText("العلاقة الطردية: XL = 2πfL (عند L ثابت = "+acL+" mH)",W/2,16);
+  c.fillStyle="#94a3b8";c.font="12px sans-serif";
+  c.fillText("تردد التيار f (Hz) →",padL+plotW/2,H-10);
 
-function acCircuit(sv,si,Vr,Ir,react){
-  const e=document.getElementById("acC");if(!e)return;
-  const c=e.getContext("2d");c.clearRect(0,0,680,150);
-  const isL=acMode==="inductor",isC=acMode==="capacitor";
-  c.lineWidth=3;c.lineJoin="round";c.strokeStyle="#94a3b8";c.textAlign="center";
-  const ln=(a,b,d,f)=>{c.beginPath();c.moveTo(a,b);c.lineTo(d,f);c.stroke()};
-  ln(70,30,630,30);ln(70,120,630,120);ln(70,30,70,49);ln(70,101,70,120);ln(500,30,500,56);ln(500,94,500,120);ln(600,30,600,49);ln(600,101,600,120);
-  c.fillStyle="#0f182c";c.beginPath();c.arc(70,75,26,0,7);c.fill();c.stroke();
-  c.fillStyle="#38bdf8";c.font="bold 26px sans-serif";c.fillText("~",70,85);
-
-  if(isL){
-    c.strokeStyle="#c084fc";c.lineWidth=2.5;
-    for(let k=0;k<4;k++){
-      const y0=48+k*14;
-      c.beginPath();c.arc(500,y0+7,7,-Math.PI/2,Math.PI/2);c.stroke();
-    }
-    c.fillStyle="#94a3b8";c.font="12px sans-serif";c.fillText("مصدر متناوب",70,145);c.fillText("محث صرف L",500,141);
-  }else if(isC){
-    const chGlow=Math.min(1,Math.abs(sv));
-    c.strokeStyle="#38bdf8";c.lineWidth=4;
-    ln(476,56,524,56);ln(476,94,524,94);
-    if(chGlow>0.1){
-      c.fillStyle="rgba(56,189,248,"+(0.15*chGlow)+")";
-      c.fillRect(478,58,44,34);
-      c.fillStyle="#bae6fd";c.font="bold 11px sans-serif";
-      c.fillText(sv>0?"+":"-",500,51);c.fillText(sv>0?"-":"+",500,108);
-    }
-    c.lineWidth=3;c.strokeStyle="#94a3b8";
-    c.fillStyle="#94a3b8";c.font="12px sans-serif";c.fillText("مصدر متناوب",70,145);c.fillText("متسعة صرفة C",500,141);
-  }else{
-    c.fillStyle="rgba(251,146,60,"+(0.12+0.88*sv*sv)+")";c.strokeStyle="#fb923c";c.beginPath();c.rect(486,45,28,60);c.fill();c.stroke();
-    c.fillStyle="#94a3b8";c.font="12px sans-serif";c.fillText("مصدر متناوب",70,145);c.fillText("المقاومة R",500,141);
-  }
-
-  const m=(x,y,l,v,col)=>{c.fillStyle="#0f182c";c.strokeStyle=col;c.beginPath();c.arc(x,y,26,0,7);c.fill();c.stroke();c.fillStyle=col;c.font="bold 13px sans-serif";c.fillText(l,x,y-3);c.font="11px sans-serif";c.fillText(v,x,y+12)};
-  m(280,30,"A",Ir.toFixed(2)+"A","#fb923c");m(600,75,"V",Vr.toFixed(0)+"V","#38bdf8");
-  if(Math.abs(si)>.05){const d=si>0?1:-1,z=5+7*Math.abs(si);c.fillStyle="#fb923c";[160,400].forEach(x=>{c.beginPath();c.moveTo(x+d*z,30);c.lineTo(x-d*z,30-z);c.lineTo(x-d*z,30+z);c.fill()})}
-
-  const L=document.getElementById("acL");
-  if(L){
-    if(isL){
-      const a=Math.abs(sv);
-      const t=a<.05?"الفولتية لحظياً صفر، والتيار بأعظم قيمة (متأخر بـ 90°).":a>.97?"الفولتية بأعظم قيمة لحظياً، والتيار يمر بالصفر قبل انعكاس اتجاهه.":"التيار متأخر عن الفولتية بزاوية 90°، والرادة الحثية الحالية XL = "+react.toFixed(1)+" Ω.";
-      L.innerHTML="<strong>ماذا نلاحظ؟</strong> "+t+"<br><span style='color:#94a3b8'>الأميتر والفولتميتر يقرآن القيمة الفعالة (Irms وVrms).</span>";
-    }else if(isC){
-      const a=Math.abs(sv);
-      const t=a<.05?"الفولتية لحظياً صفر والمتسعة غير مشحونة لحظياً، بينما التيار بأعظم قيمة (متقدم بـ 90°).":a>.97?"الفولتية بأعظم قيمة لحظياً والمتسعة بأقصى شحنة، بينما التيار يمر بالصفر.":"التيار متقدم على الفولتية بزاوية 90°، والرادة السعوية الحالية XC = "+react.toFixed(1)+" Ω.";
-      L.innerHTML="<strong>ماذا نلاحظ؟</strong> "+t+"<br><span style='color:#94a3b8'>الأميتر والفولتميتر يقرآن القيمة الفعالة (Irms وVrms).</span>";
-    }else{
-      const a=Math.abs(sv);
-      const t=a<.05?"الفولتية والتيار صفر معاً، والمقاومة باردة.":a>.97?"الفولتية والتيار بأعظم قيمة معاً، والمقاومة بأشد توهج.":"التيار "+(sv>0?"يسير بالاتجاه الأول":"انعكس اتجاهه")+"، ويزيد وينقص مع الفولتية دائماً (i = v / R).";
-      L.innerHTML="<strong>ماذا نلاحظ؟</strong> "+t+"<br><span style='color:#94a3b8'>الأميتر والفولتميتر يقرآن القيمة الفعالة (Irms وVrms).</span>";
-    }
-  }
-}
-
-function acPhasor(th){
-  const e=document.getElementById("acH");if(!e)return;
-  const isL=acMode==="inductor",isC=acMode==="capacitor",shift=getPhaseShift();
-  const p=e.getContext("2d"),cx=110,cy=120,R1=85,R2=60;
-  p.clearRect(0,0,300,240);
-  p.strokeStyle="#334155";p.lineWidth=1;
-  p.beginPath();p.arc(cx,cy,R1,0,7);p.stroke();
-  p.beginPath();p.moveTo(cx-R1-10,cy);p.lineTo(cx+R1+10,cy);p.moveTo(cx,cy-R1-10);p.lineTo(cx,cy+R1+10);p.stroke();
-
-  const arrow=(ang,len,col,lab)=>{
-    const ex=cx+len*Math.cos(ang),ey=cy-len*Math.sin(ang);
-    p.strokeStyle=col;p.fillStyle=col;p.lineWidth=3;
-    p.beginPath();p.moveTo(cx,cy);p.lineTo(ex,ey);p.stroke();
-    p.beginPath();p.arc(ex,ey,5,0,7);p.fill();
-    p.font="bold 14px sans-serif";p.textAlign="center";
-    p.fillText(lab,ex+14*Math.cos(ang),ey-14*Math.sin(ang)+5);
-    p.strokeStyle=col;p.lineWidth=1;p.setLineDash([3,4]);
-    p.beginPath();p.moveTo(ex,ey);p.lineTo(260,ey);p.stroke();p.setLineDash([]);
-    p.beginPath();p.arc(260,ey,5,0,7);p.fill();
-  };
-  arrow(th,R1,"#38bdf8","V");
-  arrow(th+shift,R2,"#fb923c","I");
-  p.strokeStyle="#475569";p.lineWidth=1;p.beginPath();p.moveTo(260,cy-R1-10);p.lineTo(260,cy+R1+10);p.stroke();
-  p.fillStyle="#86efac";p.font="13px sans-serif";p.textAlign="center";
-  p.fillText(isL?"φ = +90°":(isC?"φ = -90°":"φ = 0°"),cx,232);
-}
-
-function acPower(th,sv,si,Vm,Im){
-  const e=document.getElementById("acQ");if(!e)return;
-  const isReactive=acMode!=="resistor",shift=getPhaseShift();
-  const c=e.getContext("2d"),W=e.width,H=e.height,m=30,base=isReactive?H/2:H-34,amp=isReactive?(H/2-28):(H-64),P4=4*Math.PI,X=x=>m+x/P4*(W-2*m);
-  c.clearRect(0,0,W,H);
-  c.lineWidth=1;c.strokeStyle="#253659";c.fillStyle="#94a3b8";c.font="13px sans-serif";c.textAlign="center";
-  ["0","T/2","T","3T/2","2T"].forEach((l,k)=>{const x=m+k*(W-2*m)/4;c.beginPath();c.moveTo(x,24);c.lineTo(x,H-18);c.stroke();c.fillText(l,x,H-12)});
-  c.strokeStyle="#475569";c.beginPath();c.moveTo(m,base);c.lineTo(W-m,base);c.stroke();
-
-  const pFn=x=>Math.sin(x)*Math.sin(x+shift);
-  c.beginPath();c.moveTo(X(0),base);
-  for(let x=0;x<=P4+0.01;x+=0.05)c.lineTo(X(x),base-amp*pFn(x));
-  c.lineTo(X(P4),base);c.fillStyle="rgba(251,146,60,.18)";c.fill();
-
-  c.strokeStyle="#f59e0b";c.lineWidth=3;c.beginPath();
-  for(let x=0;x<=P4+0.01;x+=0.05){const px=X(x),py=base-amp*pFn(x);x?c.lineTo(px,py):c.moveTo(px,py)}
-  c.stroke();
-
-  if(isReactive){
-    c.setLineDash([7,6]);c.strokeStyle="#22c55e";c.lineWidth=2;c.beginPath();c.moveTo(m,base);c.lineTo(W-m,base);c.stroke();c.setLineDash([]);
-    c.fillStyle="#86efac";c.font="13px sans-serif";c.textAlign="right";c.fillText("P المتوسطة = 0 W",W-m,base-8);
-  }else{
-    const ay=base-amp*0.5;
-    c.setLineDash([7,6]);c.strokeStyle="#22c55e";c.lineWidth=2;c.beginPath();c.moveTo(m,ay);c.lineTo(W-m,ay);c.stroke();c.setLineDash([]);
-    c.fillStyle="#86efac";c.font="13px sans-serif";c.textAlign="right";c.fillText("P المتوسطة = "+(Vm*Im/2).toFixed(1)+" W",W-m,ay-6);
-  }
-
-  c.fillStyle="#f59e0b";c.font="13px sans-serif";c.textAlign="right";c.fillText("Pmax = Vm·Im = "+(Vm*Im).toFixed(1)+" W",W-m,16);
-  c.textAlign="left";c.fillText("p = v · i",m+4,16);
-  const xs=X(th),ys=base-amp*(sv*si);
-  c.strokeStyle="rgba(248,250,252,.5)";c.lineWidth=1;c.beginPath();c.moveTo(xs,24);c.lineTo(xs,H-18);c.stroke();
-  c.fillStyle="#f59e0b";c.beginPath();c.arc(xs,ys,7,0,7);c.fill();
-}
-
-function acDraw(){
-  const Vm=acV;
-  const isL=acMode==="inductor",isC=acMode==="capacitor",isOsc=acMode==="oscilloscope";
-  const imp=isL?(2*Math.PI*acF*(acL/1000)):(isC?(1/(2*Math.PI*acF*(acC*1e-6))):acR);
-  const Im=Vm/imp,Vr=Vm/Math.SQRT2,Ir=Im/Math.SQRT2;
-
-  if(isOsc){
-    acOscilloscope(Vm,Im,Vr,Ir);
-    return;
-  }
-
-  const w=document.getElementById("acW");
-  if(!w)return;
-  const shift=getPhaseShift();
-  const c=w.getContext("2d"),W=w.width,H=w.height,m=30,mid=H/2,amp=H/2-34,P4=4*Math.PI;
-  const X=x=>m+x/P4*(W-2*m),th=acTheta,sv=Math.sin(th),si=Math.sin(th+shift);
-  c.clearRect(0,0,W,H);
-  c.strokeStyle="#253659";c.lineWidth=1;c.fillStyle="#94a3b8";c.font="13px sans-serif";c.textAlign="center";
-  ["0","T/2","T","3T/2","2T"].forEach((l,k)=>{
-    const x=m+k*(W-2*m)/4;
-    c.beginPath();c.moveTo(x,14);c.lineTo(x,H-18);c.stroke();
-    c.fillText(l,x,H-4);
-  });
-  c.strokeStyle="#475569";c.beginPath();c.moveTo(m,mid);c.lineTo(W-m,mid);c.stroke();
-
-  c.setLineDash([]);c.strokeStyle="#38bdf8";c.lineWidth=3;c.beginPath();
-  for(let x=0;x<=P4+0.01;x+=0.05){const px=X(x),py=mid-amp*Math.sin(x);x?c.lineTo(px,py):c.moveTo(px,py)}
-  c.stroke();
-
-  c.setLineDash([7,6]);c.strokeStyle="#fb923c";c.lineWidth=2.5;c.beginPath();
-  for(let x=0;x<=P4+0.01;x+=0.05){const px=X(x),py=mid-amp*Math.sin(x+shift);x?c.lineTo(px,py):c.moveTo(px,py)}
-  c.stroke();c.setLineDash([]);
-
-  const pk=X(Math.PI/2);
-  c.setLineDash([4,5]);c.strokeStyle="#22c55e";c.lineWidth=1.5;c.beginPath();c.moveTo(pk,22);c.lineTo(pk,mid-amp);c.stroke();c.setLineDash([]);
-  c.fillStyle="#86efac";c.textAlign="left";
-  c.fillText(isL?"الفولتية تسبق التيار بـ 90°":(isC?"التيار يسبق الفولتية بـ 90°":"القمتان معاً → φ = 0°"),pk+14,26);
-
-  const xs=X(th),ysV=mid-amp*sv,ysI=mid-amp*si;
-  c.strokeStyle="rgba(248,250,252,.5)";c.lineWidth=1;c.beginPath();c.moveTo(xs,14);c.lineTo(xs,H-18);c.stroke();
-  c.fillStyle="#38bdf8";c.beginPath();c.arc(xs,ysV,6.5,0,7);c.fill();
-  c.fillStyle="#fb923c";c.beginPath();c.arc(xs,ysI,6.5,0,7);c.fill();
-
-  c.textAlign="left";c.fillStyle="#38bdf8";c.fillText("v (V)",m+4,16);
-  c.fillStyle="#fb923c";c.fillText("i (A)",m+56,16);
-
-  const vi=Vm*sv,ii=Im*si;
-
-  acCircuit(sv,si,Vr,Ir,imp);
-  acPower(th,sv,si,Vm,Im);
-  acPhasor(th);
-
-  document.getElementById("acI").innerHTML=isL
-    ? `<span>XL = ${imp.toFixed(1)} Ω</span><span>Im = Vm/XL = ${Im.toFixed(2)} A</span>`+
-      `<span>Vrms = ${Vr.toFixed(1)} V</span><span>Irms = ${Ir.toFixed(2)} A</span>`+
-      `<span>v = ${vi.toFixed(1)} V</span><span>i = ${ii.toFixed(2)} A</span>`+
-      `<span>p = v·i = ${(vi*ii).toFixed(1)} W</span><span>P avg = 0.0 W</span>`
-    : isC
-      ? `<span>XC = ${imp.toFixed(1)} Ω</span><span>Im = Vm/XC = ${Im.toFixed(2)} A</span>`+
-        `<span>Vrms = ${Vr.toFixed(1)} V</span><span>Irms = ${Ir.toFixed(2)} A</span>`+
-        `<span>v = ${vi.toFixed(1)} V</span><span>i = ${ii.toFixed(2)} A</span>`+
-        `<span>p = v·i = ${(vi*ii).toFixed(1)} W</span><span>P avg = 0.0 W</span>`
-      : `<span>Im = Vm/R = ${Im.toFixed(2)} A</span><span>T = ${(1000/acF).toFixed(1)} ms</span>`+
-        `<span>Vrms = ${Vr.toFixed(1)} V</span><span>Irms = ${Ir.toFixed(2)} A</span>`+
-        `<span>v = ${vi.toFixed(1)} V</span><span>i = ${ii.toFixed(2)} A</span>`+
-        `<span>p = v·i = ${(vi*ii).toFixed(1)} W</span><span>P avg = ${(Vr*Ir).toFixed(1)} W</span>`;
-}
-
-/* ===== الكشاف الكهربائي ===== */
-function drawElectroscope(chTitle){
-  sec.innerHTML=`
-    <div style="font-weight:800;font-size:1.05rem;margin-bottom:6px">${chTitle} — شحن الكشاف بالتماس وتفريغه</div>
-    <div class="steps" id="stBar">
-      <button class="sbtn ${step==="1"?"active":""}" data-s="1" type="button">1. دلك المشط</button>
-      <button class="sbtn ${step==="2"?"active":""}" data-s="2" type="button">2. ملامسة القرص</button>
-      <button class="sbtn ${step==="3"?"active":""}" data-s="3" type="button">3. إبعاد المشط</button>
-      <button class="sbtn ${step==="4"?"active":""}" data-s="4" type="button">4. تفريغ باليد</button>
-    </div>
-    <button class="rbtn" id="rst" type="button">إعادة ضبط المنضدة</button>
-    <div class="bench" id="bench">
-      <span class="hint" id="hint">${hMode?"اسحب اليد ✋ نحو القرص لتفريغ الشحنة":"اسحب المشط بإصبعك نحو القرص"}</span>
-      <div class="tzone">
-        <div class="comb ${cCharged?"charged":""}" id="comb" style="display:${hMode?"none":"block"}"></div>
-        <div class="hand ${hMode?"show":""}" id="hand">✋ اسحب اليد للقرص</div>
-        <div class="cap" id="tcap">${hMode?"يد المختبر":(cCharged?"مشط مشحون (-)":"مشط بلاستيكي جاف")}</div>
-      </div>
-      <div class="scope">
-        <div class="disc" id="disc"></div>
-        <div class="stem"></div>
-        <div class="jar">
-          <div class="leaf l" id="ll"></div>
-          <div class="leaf r" id="rl"></div>
-        </div>
-        <div class="base"></div>
-        <div class="cap" id="scap">${sCharged?"كشاف مشحون (-)":"كشاف متعادل"}</div>
-      </div>
-    </div>
-    <div class="info" id="info"><strong>الملاحظة:</strong> اضغط (1. دلك المشط) أو اسحب المشط نحو القرص.</div>
-    <div class="note"><strong>الاستنتاج:</strong> عند ملامسة المشط المشحون للقرص تتنافر الورقتان، وعند لمس القرص باليد تتفرغ الشحنة وتنطبق الورقتان.</div>
-  `;
-  bind();
-  goStep(step);
-}
-
-function setDeg(d){
-  const v=Math.max(3,Math.min(35,d));
-  const ll=document.getElementById("ll"),rl=document.getElementById("rl");
-  if(ll&&rl){ll.style.transform=`rotate(${v}deg)`;rl.style.transform=`rotate(${-v}deg)`}
-}
-
-function moveEls(){
-  const c=document.getElementById("comb"),h=document.getElementById("hand");
-  if(c)c.style.transform=`translate3d(${cdx}px,${cdy}px,0)`;
-  if(h)h.style.transform=`translate3d(${hdx}px,${hdy}px,0)`;
-}
-
-function check(){
-  const d=document.getElementById("disc"),info=document.getElementById("info"),scap=document.getElementById("scap");
-  if(!d)return;
-  if(!hMode){
-    const c=document.getElementById("comb");
-    if(!c||!cCharged){d.classList.remove("glow");setDeg(sCharged?35:3);return}
-    const cr=c.getBoundingClientRect(),dr=d.getBoundingClientRect();
-    const hd=Math.abs((cr.left+cr.width/2)-(dr.left+dr.width/2)),vd=Math.max(0,dr.top-cr.bottom);
-    if(hd<65&&vd<22){
-      sCharged=true;d.classList.add("glow");setDeg(35);
-      if(scap)scap.textContent="تنافر الورقتين بعد التماس";
-      if(info)info.innerHTML="<strong>الملاحظة:</strong> لامس المشط القرص فتنافرت الورقتان.";
-    }else{
-      d.classList.remove("glow");
-      const p=Math.max(0,Math.min(1,1-Math.hypot(hd*.8,vd)/140));
-      setDeg(sCharged?35:3+p*14);
-    }
-  }else{
-    const h=document.getElementById("hand");
-    if(!h)return;
-    const hr=h.getBoundingClientRect(),dr=d.getBoundingClientRect();
-    const hd=Math.abs((hr.left+hr.width/2)-(dr.left+dr.width/2)),vd=Math.max(0,dr.top-hr.bottom);
-    if(!sCharged){setDeg(3);return}
-    const p=Math.max(0,Math.min(1,1-Math.hypot(hd*.8,vd)/140));
-    setDeg(35-p*32);
-    if(hd<66&&vd<22){
-      sCharged=false;d.classList.remove("glow");setDeg(3);
-      if(scap)scap.textContent="تم تفريغ الشحنة عبر اليد";
-      if(info)info.innerHTML="<strong>الملاحظة:</strong> لمست اليد القرص فتفرغت الشحنة وانطبقت الورقتان.";
-    }
-  }
-}
-
-function goStep(s){
-  step=s;
-  const c=document.getElementById("comb"),h=document.getElementById("hand"),d=document.getElementById("disc");
-  const info=document.getElementById("info"),tcap=document.getElementById("tcap"),scap=document.getElementById("scap"),hint=document.getElementById("hint");
-  document.querySelectorAll(".sbtn").forEach(b=>b.classList.toggle("active",b.dataset.s===s));
-  if(s==="1"){
-    hMode=false;cCharged=true;cdx=0;cdy=0;
-    if(h)h.classList.remove("show");if(c){c.style.display="block";c.classList.add("charged")}
-    moveEls();if(d)d.classList.remove("glow");
-    if(hint)hint.textContent="اسحب المشط بإصبعك نحو القرص";
-    if(tcap)tcap.textContent="مشط مشحون (-)";
-    if(info)info.innerHTML="<strong>الخطوة 1:</strong> تم دلك المشط؛ اسحبه الآن نحو القرص.";
-    check();
-  }else if(s==="2"){
-    hMode=false;cCharged=true;sCharged=true;cdx=0;cdy=42;
-    if(h)h.classList.remove("show");if(c){c.style.display="block";c.classList.add("charged")}
-    moveEls();if(d)d.classList.add("glow");setDeg(35);
-    if(tcap)tcap.textContent="مشط ملامس للقرص";
-    if(scap)scap.textContent="تنافر الورقتين بالتماس";
-    if(info)info.innerHTML="<strong>الخطوة 2:</strong> المشط يلامس القرص فابتعدت الورقتان.";
-  }else if(s==="3"){
-    hMode=false;cdx=0;cdy=-6;
-    if(h)h.classList.remove("show");if(c)c.style.display="block";
-    moveEls();if(d)d.classList.remove("glow");
-    if(tcap)tcap.textContent="تم إبعاد المشط";
-    setDeg(sCharged?35:3);
-    if(scap)scap.textContent=sCharged?"الكشاف محتفظ بشحنته":"كشاف متعادل";
-    if(info)info.innerHTML="<strong>الخطوة 3:</strong> أُبعد المشط عن القرص.";
-  }else if(s==="4"){
-    hMode=true;hdx=0;hdy=0;
-    if(c)c.style.display="none";if(h)h.classList.add("show");
-    moveEls();if(d)d.classList.remove("glow");
-    if(hint)hint.textContent="اسحب اليد ✋ نحو القرص لتفريغ الشحنة";
-    if(tcap)tcap.textContent="يد المختبر (اسحبها للقرص)";
-    if(info)info.innerHTML="<strong>الخطوة 4:</strong> اسحب اليد نحو قرص الكشاف لتفريغ الشحنة.";
-    check();
-  }
-}
-
-function resetBench(){
-  cCharged=false;sCharged=false;hMode=false;step="1";
-  cdx=0;cdy=0;hdx=0;hdy=0;drag=null;
-  renderContent();
-}
-
-function bind(){
-  const stBar=document.getElementById("stBar");
-  const rst=document.getElementById("rst");
-  const comb=document.getElementById("comb");
-  const hand=document.getElementById("hand");
-
-  if(stBar){
-    stBar.onclick=e=>{
-      const b=e.target.closest(".sbtn");if(!b)return;
-      goStep(b.dataset.s);
-    };
-  }
-  if(rst)rst.onclick=resetBench;
-
-  const startDrag=(kind,el,e)=>{
-    if(!el)return;
-    e.preventDefault();
-    drag=kind;
-    sx=e.clientX;sy=e.clientY;
-    if(kind==="comb"&&!cCharged){cCharged=true;el.classList.add("charged")}
-    el.setPointerCapture?.(e.pointerId);
-  };
-
-  if(comb)comb.onpointerdown=e=>startDrag("comb",comb,e);
-  if(hand)hand.onpointerdown=e=>startDrag("hand",hand,e);
-
-  window.onpointermove=e=>{
-    if(!drag)return;
-    const dx=e.clientX-sx,dy=e.clientY-sy;
-    if(drag==="comb"){cdx+=dx;cdy+=dy}
-    else if(drag==="hand"){hdx+=dx;hdy+=dy}
-    sx=e.clientX;sy=e.clientY;
-    moveEls();
-    check();
-  };
-
-  window.onpointerup=()=>{drag=null};
-  window.onpointercancel=()=>{drag=null};
-}
-
-gBar.onclick=e=>{
-  const b=e.target.closest(".gbtn");if(!b)return;
-  gBar.querySelectorAll(".gbtn").forEach(x=>x.classList.remove("active"));
-  b.classList.add("active");
-  curGrade=b.dataset.g;
-  const list=chaptersByGrade[curGrade]||[];
-  curChapter=list[0]?list[0].id:"ch1";
-  renderChapters();
-  renderContent();
-};
-
-renderChapters();
-renderContent();
-</script>
-</body>
-</html>
+  const noteEl=document.getElementById("acActNote");
+  if(noteEl){
+    noteEl.innerHTML=`<strong>ملاحظة النشاط:</strong> عند التردد <b>${acF} Hz</b> ومعامل الحث <b>${acL} 
