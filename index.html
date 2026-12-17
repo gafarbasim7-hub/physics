@@ -1,133 +1,34 @@
-<!-- قسم المتسعة الصرفة في دائرة التيار المتناوب (الفصل الثالث - السادس العلمي) -->
-<section id="pure-capacitor-sim" class="ac-lab-panel" dir="rtl" style="background:#0f172a;color:#f8fafc;border-radius:16px;padding:16px;margin-top:12px;">
-  <h3 style="margin:0 0 12px;font-size:1.1rem;color:#38bdf8;">
-    الفصل الثالث: التيار المتناوب — المتسعة الصرفة في دائرة التيار المتناوب
-  </h3>
-
-  <div class="controls-grid" style="display:grid;gap:12px;margin-bottom:14px;">
-    <label style="display:flex;flex-direction:column;gap:6px;font-size:0.95rem;">
-      <span>الفولتية العظمى (V<sub>m</sub>): <strong id="cap-vm-val">220</strong> V</span>
-      <input id="cap-vm" type="range" min="50" max="310" step="10" value="220" style="width:100%;height:28px;accent-color:#38bdf8;">
-    </label>
-
-    <label style="display:flex;flex-direction:column;gap:6px;font-size:0.95rem;">
-      <span>التردد (f): <strong id="cap-freq-val">50</strong> Hz</span>
-      <input id="cap-freq" type="range" min="10" max="200" step="5" value="50" style="width:100%;height:28px;accent-color:#38bdf8;">
-    </label>
-
-    <label style="display:flex;flex-direction:column;gap:6px;font-size:0.95rem;">
-      <span>سعة المتسعة (C): <strong id="cap-c-val">100</strong> μF</span>
-      <input id="cap-c" type="range" min="10" max="500" step="10" value="100" style="width:100%;height:28px;accent-color:#38bdf8;">
-    </label>
-  </div>
-
-  <div class="readouts-grid" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:14px;font-size:0.9rem;">
-    <div style="background:#1e293b;padding:10px;border-radius:10px;">
-      الرادة السعوية (X<sub>C</sub>): <strong id="cap-xc">31.83</strong> Ω
-    </div>
-    <div style="background:#1e293b;padding:10px;border-radius:10px;">
-      التيار الأعظم (I<sub>m</sub>): <strong id="cap-im">6.91</strong> A
-    </div>
-    <div style="background:#1e293b;padding:10px;border-radius:10px;">
-      فرق الطور (φ): <strong style="color:#4ade80;">-90° (-π/2)</strong>
-    </div>
-    <div style="background:#1e293b;padding:10px;border-radius:10px;">
-      متوسط القدرة (P<sub>avg</sub>): <strong id="cap-pavg">0.0</strong> W
-    </div>
-  </div>
-
-  <canvas id="cap-wave-canvas" width="600" height="240" style="width:100%;height:auto;background:#020617;border-radius:12px;border:1px solid #334155;"></canvas>
-
-  <p style="margin:10px 0 0;font-size:0.88rem;line-height:1.6;color:#cbd5e1;">
-    في المتسعة الصرفة يتقدّم متجه التيار (الأخضر) على متجه الفولتية (الأزرق) بزاوية طور <strong>90°</strong>، وتعمل المتسعة عند الترددات العالية جداً عمل مفتاح مغلق تقريباً، بينما يكون متوسط القدرة في الدورة الكاملة صفراً.
-  </p>
-</section>
+<!-- أضف هذا الزر بجانب زر "المحث الصرف (L)" داخل حاوية أزرار الفصل الثالث -->
+<button id="btn-pure-cap" type="button" onclick="selectPureCapacitorTab(this)"
+  style="padding:12px 18px;border-radius:12px;border:1px solid #38bdf8;background:#1e293b;color:#f8fafc;font-weight:700;cursor:pointer;">
+  المتسعة الصرفة (C)
+</button>
 
 <script>
 (function () {
-  const vmInput = document.getElementById("cap-vm");
-  const freqInput = document.getElementById("cap-freq");
-  const cInput = document.getElementById("cap-c");
-  const canvas = document.getElementById("cap-wave-canvas");
-  if (!vmInput || !freqInput || !cInput || !canvas) return;
-  const ctx = canvas.getContext("2d");
+  window.selectPureCapacitorTab = function (btnEl) {
+    // إخفاء أي أقسام أو حاويات أخرى لتجارب التيار المتناوب إذا كانت تحمل class أو id شائع
+    const capPanel = document.getElementById("pure-capacitor-sim");
+    document.querySelectorAll(".ac-lab-panel, .ac-sim-panel, [id*='ac-sim'], [id*='pure-resistor'], [id*='pure-inductor']").forEach((el) => {
+      if (el !== capPanel && el.tagName === "SECTION") {
+        el.style.display = "none";
+      }
+    });
 
-  function renderCapacitorSim() {
-    const Vm = parseFloat(vmInput.value);
-    const f = parseFloat(freqInput.value);
-    const C = parseFloat(cInput.value) * 1e-6; // تحويل μF إلى F
-
-    const XC = 1 / (2 * Math.PI * f * C);
-    const Im = Vm / XC;
-
-    document.getElementById("cap-vm-val").textContent = Vm.toFixed(0);
-    document.getElementById("cap-freq-val").textContent = f.toFixed(0);
-    document.getElementById("cap-c-val").textContent = (C * 1e6).toFixed(0);
-    document.getElementById("cap-xc").textContent = XC.toFixed(2);
-    document.getElementById("cap-im").textContent = Im.toFixed(2);
-    document.getElementById("cap-pavg").textContent = "0.0";
-
-    const w = canvas.width;
-    const h = canvas.height;
-    const midY = h / 2;
-    ctx.clearRect(0, 0, w, h);
-
-    // محور الزمن الصفري
-    ctx.strokeStyle = "#334155";
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(0, midY);
-    ctx.lineTo(w, midY);
-    ctx.stroke();
-
-    const vScale = (h * 0.36) / 310;
-    const iScale = (h * 0.36) / Math.max(Im, 10);
-    const pScale = (h * 0.25) / Math.max((Vm * Im) / 2, 100);
-
-    // منحنى القدرة اللحظية p(t) = v(t) * i(t)
-    ctx.strokeStyle = "#facc15";
-    ctx.lineWidth = 1.8;
-    ctx.beginPath();
-    for (let x = 0; x < w; x++) {
-      const theta = (x / w) * 4 * Math.PI;
-      const v = Vm * Math.sin(theta);
-      const i = Im * Math.sin(theta + Math.PI / 2);
-      const y = midY - v * i * pScale;
-      if (x === 0) ctx.moveTo(x, y);
-      else ctx.lineTo(x, y);
+    if (capPanel) {
+      capPanel.style.display = "block";
+      capPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
-    ctx.stroke();
 
-    // منحنى الفولتية v(t)
-    ctx.strokeStyle = "#38bdf8";
-    ctx.lineWidth = 2.4;
-    ctx.beginPath();
-    for (let x = 0; x < w; x++) {
-      const theta = (x / w) * 4 * Math.PI;
-      const y = midY - Vm * Math.sin(theta) * vScale;
-      if (x === 0) ctx.moveTo(x, y);
-      else ctx.lineTo(x, y);
+    // تمييز زر المتسعة الصرفة باللون الأزرق وإعادة باقي الأزرار المجاورة للوضع الافتراضي
+    if (btnEl && btnEl.parentElement) {
+      btnEl.parentElement.querySelectorAll("button").forEach((b) => {
+        b.style.background = "#1e293b";
+        b.style.color = "#f8fafc";
+      });
+      btnEl.style.background = "#0284c7";
+      btnEl.style.color = "#ffffff";
     }
-    ctx.stroke();
-
-    // منحنى التيار i(t) متقدم بـ +90° عن الفولتية
-    ctx.strokeStyle = "#4ade80";
-    ctx.lineWidth = 2.4;
-    ctx.beginPath();
-    for (let x = 0; x < w; x++) {
-      const theta = (x / w) * 4 * Math.PI;
-      const y = midY - Im * Math.sin(theta + Math.PI / 2) * iScale;
-      if (x === 0) ctx.moveTo(x, y);
-      else ctx.lineTo(x, y);
-    }
-    ctx.stroke();
-  }
-
-  [vmInput, freqInput, cInput].forEach((el) => {
-    el.addEventListener("input", renderCapacitorSim);
-    el.addEventListener("change", renderCapacitorSim);
-  });
-
-  renderCapacitorSim();
+  };
 })();
 </script>
